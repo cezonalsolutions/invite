@@ -203,7 +203,7 @@ html, body {
     background: #ffffff;
     border-radius: 28px;
 
-    margin-top: 60px;
+    margin-top: 72px;
 
     box-shadow: 0 -9px 0 #cbd2d5;
 
@@ -466,7 +466,7 @@ html, body {
 /* Slow ticket printing */
 .foodnati-tap-hand { transition: opacity .45s ease; }
 .foodnati-create-btn.is-created .foodnati-tap-hand { opacity: 0; }
-.foodnati-receipt-paper { transition: height 7s cubic-bezier(0.42, 0, 0.58, 1) .45s; }
+.foodnati-receipt-paper { transition: height 6s cubic-bezier(0.42, 0, 0.58, 1) .45s; }
 .foodnati-refer-box.is-printing .foodnati-receipt-paper { height: 227px; }
 @media (prefers-reduced-motion: reduce) {
     .foodnati-tap-hand, .foodnati-receipt-paper { transition: none; }
@@ -643,7 +643,7 @@ foodnatiCreateButton.addEventListener('click', function () {
     this.classList.add('is-created');
     this.closest('.foodnati-refer-box').classList.add('is-printing');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    foodnatiTapSound(reduced ? .16 : 7);
+    foodnatiTapSound(reduced ? .16 : 6);
     foodnatiTapHaptic();
     this.setAttribute('aria-label', 'Ticket creation selected');
 
@@ -661,10 +661,10 @@ foodnatiCreateButton.addEventListener('click', function () {
         machine.classList.add('is-retreating');
         Object.assign(paper.style, {left: rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:originalHeight+'px'});
         const rewardBottom = document.querySelector('.foodnati-refer-reward-text').getBoundingClientRect().bottom;
-        const safeTop = rewardBottom + 24;
+        const safeTop = rewardBottom + 32;
         const safeBottom = window.innerHeight - 20;
         const scale = Math.min(1.08, (window.innerWidth-40)/rect.width);
-        const finalHeight = Math.min(originalHeight + 67, Math.max(1, safeBottom - safeTop) / scale);
+        const finalHeight = Math.min(originalHeight + 65, Math.max(1, safeBottom - safeTop) / scale);
         const dx = window.innerWidth/2 - rect.left - rect.width/2;
         const centerY = Math.max(safeTop + finalHeight * scale / 2,
             Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
@@ -673,7 +673,7 @@ foodnatiCreateButton.addEventListener('click', function () {
         if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:2400,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
-    }, reduced ? 0 : 7550);
+    }, reduced ? 0 : 6550);
 
 });
 </script>
