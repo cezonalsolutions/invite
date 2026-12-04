@@ -608,7 +608,7 @@ html, body {
 /* Ticket artwork and flush divider, clipped as paper feeds out. */
 .foodnati-ticket-art { position:absolute; top:22px; left:12px; right:12px; bottom:22px; overflow:hidden; pointer-events:none; z-index:1; }
 .foodnati-ticket-art img { display:block; width:100%; height:105px; object-fit:contain; margin:0 0 -13px; clip-path:inset(0 0 13px 0); }
-.foodnati-ticket-art-line { height:2px; width:100%; background:rgba(0,65,25,.55); margin:0 auto; border-radius:0; }
+.foodnati-ticket-art-line { height:1px; width:38%; background:rgba(220,220,220,.65); margin:0 auto; border-radius:0; }
 .foodnati-receipt-paper.is-green .foodnati-paper-middle { background:#32c85b; }
 .foodnati-receipt-paper.is-green .foodnati-paper-cap path { fill:#32c85b; }
 .foodnati-ticket-art { opacity:0; filter:blur(5px); transition:opacity .3s ease, filter 5s ease-out; }
@@ -616,6 +616,13 @@ html, body {
 .foodnati-refer-box.is-printing .foodnati-ticket-art, .foodnati-receipt-paper.is-detached .foodnati-ticket-art { filter:blur(0); }
 .foodnati-paper-middle { transition:background-color .3s ease; }
 .foodnati-paper-cap path { transition:fill .3s ease; }
+
+.foodnati-ticket-copy { text-align:center; color:#fff; font-family:'DM Sans',sans-serif; }
+.foodnati-ticket-title { font-size:clamp(10px,3.5vw,15px); font-weight:800; white-space:nowrap; margin:6px 0 3px; }
+.foodnati-ticket-greeting { font-size:clamp(12px,4vw,17px); font-weight:800; color:#ffe76a; line-height:1.2; white-space:nowrap; }
+.foodnati-ticket-amount { font-size:inherit; font-weight:800; color:inherit; }
+.foodnati-ticket-caption { font-size:11px; font-weight:800; color:#ffe76a; line-height:1.2; white-space:nowrap; }
+.foodnati-refer-box.is-intro .foodnati-ticket-art { opacity:0; }
 </style>
 </head>
 
@@ -672,7 +679,7 @@ html, body {
 
             <div class="foodnati-receipt-slot"></div>
 
-            <div class="foodnati-receipt-paper"><div class="foodnati-ticket-art"><img src="chor.png" alt=""><div class="foodnati-ticket-art-line"></div></div></div>
+            <div class="foodnati-receipt-paper"><div class="foodnati-ticket-art"><img src="chor.png" alt=""><div class="foodnati-ticket-art-line"></div><div class="foodnati-ticket-copy"><div class="foodnati-ticket-title">FOODNATI TICKET</div><div class="foodnati-ticket-greeting">Hey friend, <span class="foodnati-ticket-amount">₹50</span></div><div class="foodnati-ticket-caption">Referral cash for you.</div></div></div></div>
 
            <div class="foodnati-create-area">
 
@@ -793,10 +800,10 @@ const foodnatiCreateButton = document.querySelector('.foodnati-create-btn');
 foodnatiCreateButton.addEventListener('click', async function () {
     if (this.classList.contains('is-created')) return;
     this.classList.add('is-created');
-    this.closest('.foodnati-refer-box').querySelector('.foodnati-receipt-paper').classList.add('is-green');
     foodnatiTapHaptic();
     try { if (foodnatiAudio && foodnatiAudio.state !== 'running') foodnatiAudio.resume().catch(()=>{}); } catch (_) {}
     await introDone;
+    this.closest('.foodnati-refer-box').querySelector('.foodnati-receipt-paper').classList.add('is-green');
     // Let the green paper and artwork appear before the rollers start.
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(resolve => setTimeout(resolve, 320));
     // Commit the 27px resting height before starting the full feed.
