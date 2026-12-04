@@ -543,7 +543,19 @@ html, body {
 }
 
 
-.foodnati-grip-hand { position:absolute; left:calc(100% - 42px); top:45%; width:145px; height:auto; object-fit:contain; display:block; overflow:visible; pointer-events:none; z-index:8; transform:translateY(-50%); }
+.foodnati-grip-hand {
+    position: absolute;
+    left: calc(100% - 38px);
+    top: 42%;
+    width: 145px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 8;
+    transform: translateY(-50%) rotate(-25deg);
+}
 </style>
 </head>
 
@@ -711,7 +723,7 @@ foodnatiCreateButton.addEventListener('click', function () {
             paper.insertAdjacentHTML('beforeend', `<img class="foodnati-grip-hand" src="hand.png" alt="" aria-hidden="true" draggable="false">`);
             const hand = paper.querySelector('.foodnati-grip-hand');
             if (hand.animate) await hand.animate([
-                {transform:'translate(110px,-50%)',opacity:0},
+                {transform:'translate(110px,-50%) rotate(-25deg)',opacity:0},
                 {transform:'translate(0,-50%)',opacity:1}
             ], {duration:420,easing:'ease-out',fill:'both'}).finished.catch(()=>{});
         }
@@ -749,7 +761,7 @@ foodnatiCreateButton.addEventListener('click', function () {
         paper.style.transform = target;
         const grip = paper.querySelector('.foodnati-grip-hand');
         if (grip) setTimeout(() => {
-            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
+            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%) rotate(-25deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
             else grip.remove();
         },1600);
     }, reduced ? 0 : 5550);
