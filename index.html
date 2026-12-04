@@ -288,7 +288,7 @@ html, body {
     height: 27px;
 
     background: transparent;
-    filter: drop-shadow(0 4px 4px rgba(0,0,0,.16));
+    filter: none;
 
     z-index: 3;
 }
@@ -498,7 +498,7 @@ html, body {
 /* Keep the emerging ticket visually above the machine, with a soft lift. */
 .foodnati-refer-box.is-printing .foodnati-receipt-paper {
     z-index: 5;
-    filter: drop-shadow(0 7px 6px rgba(0,0,0,.16));
+    filter: none;
     transform: translateX(-50%) perspective(700px) rotateX(-8deg);
     transform-origin: center top;
 }
@@ -556,6 +556,29 @@ html, body {
     z-index: 8;
     transform: translateY(-50%) rotate(-25deg);
 }
+
+/* Unified paper silhouette: no rectangular shadow layer. */
+.foodnati-receipt-paper::before, .foodnati-receipt-paper::after { display:none; }
+.foodnati-receipt-paper.is-detached .foodnati-ticket-top { display:none; }
+.foodnati-receipt-paper, .foodnati-refer-box.is-printing .foodnati-receipt-paper, .foodnati-receipt-paper.is-detached { filter:none; }
+.foodnati-paper-shape { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.foodnati-paper-shape path { fill:#fff; filter:drop-shadow(0 3px 2px rgba(0,0,0,.22)); }
+.foodnati-refer-box .foodnati-receipt-paper { transform:translateX(-50%) perspective(700px) rotateX(-8deg); transform-origin:center top; }
+.foodnati-receipt-paper.is-detached { transform-origin:center center; }
+
+
+/* Smooth feed: only the paper height changes, no per-frame JS geometry. */
+.foodnati-paper-surface { position:absolute; inset:0; pointer-events:none; filter:drop-shadow(0 3px 2px rgba(0,0,0,.22)); }
+.foodnati-paper-middle { position:absolute; inset:0 0 min(21px,100%) 0; background:#fff; }
+.foodnati-paper-cap { position:absolute; left:0; width:100%; height:min(22px,100%); }
+.foodnati-paper-cap svg { display:block; width:100%; height:100%; }
+.foodnati-paper-cap.bottom { bottom:0; }
+.foodnati-paper-cap.top { display:none; top:0; transform:rotate(180deg); }
+.foodnati-receipt-paper.is-detached .foodnati-paper-cap.top { display:block; }
+.foodnati-receipt-paper.is-detached .foodnati-paper-middle { top:21px; bottom:21px; }
+.foodnati-receipt-paper { will-change:height,transform; }
+@keyframes foodnatiIntroFeed { from { height:0; opacity:0; } 15% { opacity:1; } to { height:27px; opacity:1; } }
+
 </style>
 </head>
 
@@ -666,6 +689,16 @@ html, body {
 </section>
 
 <script>
+
+const ticketShapePaper = document.querySelector('.foodnati-receipt-paper');
+// Fixed-size end caps and a flexible middle: no SVG path redraw during feed.
+const capWidth = 203, radius = 19, capHeight = 22;
+let capPath = `M 0 0 H ${capWidth} A 19 19 0 0 0 ${capWidth-radius} 19`;
+for(let x=capWidth-radius;x>radius;x-=5) capPath+=` L ${Math.max(radius,x-2.5)} 22 L ${Math.max(radius,x-5)} 19`;
+capPath+=` L ${radius} 19 A 19 19 0 0 0 0 0 Z`;
+const cap = `<svg viewBox="0 0 203 22" preserveAspectRatio="none" aria-hidden="true"><path d="${capPath}" fill="#fff"/></svg>`;
+ticketShapePaper.insertAdjacentHTML('afterbegin', `<div class="foodnati-paper-surface"><div class="foodnati-paper-middle"></div><div class="foodnati-paper-cap top">${cap}</div><div class="foodnati-paper-cap bottom">${cap}</div></div>`);
+
 let foodnatiAudio;
 function foodnatiTapSound(duration, delay = .45) {
     try {
@@ -724,7 +757,7 @@ foodnatiCreateButton.addEventListener('click', function () {
             const hand = paper.querySelector('.foodnati-grip-hand');
             if (hand.animate) await hand.animate([
                 {transform:'translate(110px,-50%) rotate(-25deg)',opacity:0},
-                {transform:'translate(0,-50%)',opacity:1}
+                {transform:'translate(0,-50%) rotate(-25deg)',opacity:1}
             ], {duration:420,easing:'ease-out',fill:'both'}).finished.catch(()=>{});
         }
         const rect = paper.getBoundingClientRect();
@@ -761,7 +794,7 @@ foodnatiCreateButton.addEventListener('click', function () {
         paper.style.transform = target;
         const grip = paper.querySelector('.foodnati-grip-hand');
         if (grip) setTimeout(() => {
-            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%) rotate(-25deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
+            if (grip.animate) grip.animate([{transform:'translate(0,-50%) rotate(-25deg)',opacity:1},{transform:'translate(120px,-50%) rotate(-25deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
             else grip.remove();
         },1600);
     }, reduced ? 0 : 5550);
