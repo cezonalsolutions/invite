@@ -502,6 +502,10 @@ html, body {
     transform: translateX(-50%) perspective(700px) rotateX(-8deg);
     transform-origin: center top;
 }
+/* Initial paper feed on page opening */
+.foodnati-refer-box.is-intro .foodnati-receipt-paper { animation: foodnatiIntroFeed 1.35s cubic-bezier(.42,0,.58,1) both; }
+@keyframes foodnatiIntroFeed { from { height: 0; opacity: 0; clip-path: inset(0 0 100% 0); } 15% { opacity: 1; } to { height: 27px; opacity: 1; clip-path: inset(0 -15px -15px -15px); } }
+@media(prefers-reduced-motion:reduce) { .foodnati-refer-box.is-intro .foodnati-receipt-paper { animation:none; } }
 </style>
 </head>
 
@@ -549,7 +553,7 @@ html, body {
 
         </div>
 
-        <div class="foodnati-refer-box">
+        <div class="foodnati-refer-box is-intro">
 
             <div class="foodnati-ticket-brand">
                 foodnati<br>
@@ -611,27 +615,34 @@ html, body {
 </section>
 
 <script>
-function foodnatiTapSound(duration) {
+let foodnatiAudio;
+function foodnatiTapSound(duration, delay = .45) {
     try {
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
-        const ctx = new Audio();
+        const ctx = foodnatiAudio || (foodnatiAudio = new Audio());
+        const requestedAt = performance.now();
         const play = () => {
-            const start = ctx.currentTime + .45;
-            const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .12), ctx.sampleRate);
-            const samples = buffer.getChannelData(0);
-            for (let i=0;i<samples.length;i++) samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/samples.length);
-            for(let t=0;t<duration;t+=.16) {
-                const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
-                source.buffer=buffer; filter.type='bandpass'; filter.frequency.value=1100; filter.Q.value=.8;
-                gain.gain.value=.09; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-                source.start(start+t); source.stop(start+Math.min(t+.12,duration));
+            if (delay === 0 && performance.now() - requestedAt > 1350) return;
+            const start = ctx.currentTime + delay;
+            for (let t=0; t<duration; t+=.105) {
+                const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+                const at = start+t, end = at+Math.min(.085,duration-t);
+                osc.type='triangle'; osc.frequency.setValueAtTime(230+(Math.round(t/.105)%3)*55,at);
+                osc.frequency.exponentialRampToValueAtTime(140,end);
+                filter.type='lowpass'; filter.frequency.value=1250;
+                gain.gain.setValueAtTime(.001,at); gain.gain.linearRampToValueAtTime(.065,at+.008); gain.gain.exponentialRampToValueAtTime(.001,end);
+                osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                osc.start(at); osc.stop(end);
             }
-            setTimeout(()=>ctx.close().catch(()=>{}), (duration+.7)*1000);
         };
         if(ctx.state==='running') play(); else ctx.resume().then(play).catch(()=>{});
     } catch (_) {}
 }
+const introMachine = document.querySelector('.foodnati-refer-box');
+// Autoplay is best effort; browsers may require a user gesture.
+foodnatiTapSound(1.35,0);
+setTimeout(() => introMachine.classList.remove('is-intro'), 1400);
 function foodnatiTapHaptic() {
     try {
         if (typeof navigator.vibrate === 'function') navigator.vibrate(35);
@@ -640,6 +651,7 @@ function foodnatiTapHaptic() {
 const foodnatiCreateButton = document.querySelector('.foodnati-create-btn');
 foodnatiCreateButton.addEventListener('click', function () {
     if (this.classList.contains('is-created')) return;
+    this.closest('.foodnati-refer-box').classList.remove('is-intro');
     this.classList.add('is-created');
     this.closest('.foodnati-refer-box').classList.add('is-printing');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
