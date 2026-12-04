@@ -9,7 +9,7 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@600;700&family=Noto+Sans:wght@900&display=swap" rel="stylesheet">
 
 <style>
 
@@ -623,6 +623,19 @@ html, body {
 .foodnati-ticket-amount { font-size:inherit; font-weight:800; color:inherit; }
 .foodnati-ticket-caption { font-size:11px; font-weight:800; color:#ffe76a; line-height:1.2; white-space:nowrap; }
 .foodnati-refer-box.is-intro .foodnati-ticket-art { opacity:0; }
+
+/* Two equal ticket sections, with a fixed layout during paper feed. */
+.foodnati-ticket-art { container-type:inline-size; }
+.foodnati-ticket-layout { height:183px; display:grid; grid-template-rows:1fr 1fr; }
+.foodnati-receipt-paper.is-detached .foodnati-ticket-layout { height:100%; min-height:183px; }
+.foodnati-ticket-visual { min-height:0; display:flex; flex-direction:column; justify-content:flex-end; }
+.foodnati-ticket-art .foodnati-ticket-visual img { flex:1; min-height:0; height:calc(100% + 12px); width:100%; object-fit:contain; margin:0 0 -13px; clip-path:inset(0 0 13px 0); }
+.foodnati-ticket-art-line { flex-shrink:0; }
+.foodnati-ticket-copy { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(4px,3cqw,9px); }
+.foodnati-ticket-title { margin:0; font-size:clamp(10px,9cqw,19px); }
+.foodnati-ticket-greeting { font-size:clamp(11px,10cqw,22px); }
+.foodnati-ticket-caption { font-size:clamp(9px,7.5cqw,16px); }
+.foodnati-ticket-amount { font-family:'Noto Sans',sans-serif; font-weight:900; font-size:1.12em; letter-spacing:-.04em; }
 </style>
 </head>
 
@@ -679,7 +692,7 @@ html, body {
 
             <div class="foodnati-receipt-slot"></div>
 
-            <div class="foodnati-receipt-paper"><div class="foodnati-ticket-art"><img src="chor.png" alt=""><div class="foodnati-ticket-art-line"></div><div class="foodnati-ticket-copy"><div class="foodnati-ticket-title">FOODNATI TICKET</div><div class="foodnati-ticket-greeting">Hey friend, <span class="foodnati-ticket-amount">₹50</span></div><div class="foodnati-ticket-caption">Referral cash for you.</div></div></div></div>
+            <div class="foodnati-receipt-paper"><div class="foodnati-ticket-art"><div class="foodnati-ticket-layout"><div class="foodnati-ticket-visual"><img src="chor.png" alt=""><div class="foodnati-ticket-art-line"></div></div><div class="foodnati-ticket-copy"><div class="foodnati-ticket-title">FOODNATI TICKET</div><div class="foodnati-ticket-greeting">Hey friend, <span class="foodnati-ticket-amount">₹50</span></div><div class="foodnati-ticket-caption">Referral cash for you.</div></div></div></div></div>
 
            <div class="foodnati-create-area">
 
