@@ -495,6 +495,13 @@ html, body {
 .foodnati-receipt-paper::before { mask: none; -webkit-mask: none; clip-path: polygon(0 0, 100% 0, calc(100% - 0.00px) calc(100% - 19.00px), calc(100% - 2.48px) calc(100% - 18.84px), calc(100% - 4.92px) calc(100% - 18.35px), calc(100% - 7.27px) calc(100% - 17.55px), calc(100% - 9.50px) calc(100% - 16.45px), calc(100% - 11.57px) calc(100% - 15.07px), calc(100% - 13.44px) calc(100% - 13.44px), calc(100% - 15.07px) calc(100% - 11.57px), calc(100% - 16.45px) calc(100% - 9.50px), calc(100% - 17.55px) calc(100% - 7.27px), calc(100% - 18.35px) calc(100% - 4.92px), calc(100% - 18.84px) calc(100% - 2.48px), calc(100% - 19.00px) calc(100% - 0.00px), 19.00px calc(100% - 0.00px), 18.84px calc(100% - 2.48px), 18.35px calc(100% - 4.92px), 17.55px calc(100% - 7.27px), 16.45px calc(100% - 9.50px), 15.07px calc(100% - 11.57px), 13.44px calc(100% - 13.44px), 11.57px calc(100% - 15.07px), 9.50px calc(100% - 16.45px), 7.27px calc(100% - 17.55px), 4.92px calc(100% - 18.35px), 2.48px calc(100% - 18.84px), 0.00px calc(100% - 19.00px)); }
 
 .foodnati-receipt-paper.is-detached::before { mask: none; -webkit-mask: none; clip-path: polygon(0.00px 19.00px, 2.48px 18.84px, 4.92px 18.35px, 7.27px 17.55px, 9.50px 16.45px, 11.57px 15.07px, 13.44px 13.44px, 15.07px 11.57px, 16.45px 9.50px, 17.55px 7.27px, 18.35px 4.92px, 18.84px 2.48px, 19.00px 0.00px, calc(100% - 19.00px) 0.00px, calc(100% - 18.84px) 2.48px, calc(100% - 18.35px) 4.92px, calc(100% - 17.55px) 7.27px, calc(100% - 16.45px) 9.50px, calc(100% - 15.07px) 11.57px, calc(100% - 13.44px) 13.44px, calc(100% - 11.57px) 15.07px, calc(100% - 9.50px) 16.45px, calc(100% - 7.27px) 17.55px, calc(100% - 4.92px) 18.35px, calc(100% - 2.48px) 18.84px, calc(100% - 0.00px) 19.00px, calc(100% - 0.00px) calc(100% - 19.00px), calc(100% - 2.48px) calc(100% - 18.84px), calc(100% - 4.92px) calc(100% - 18.35px), calc(100% - 7.27px) calc(100% - 17.55px), calc(100% - 9.50px) calc(100% - 16.45px), calc(100% - 11.57px) calc(100% - 15.07px), calc(100% - 13.44px) calc(100% - 13.44px), calc(100% - 15.07px) calc(100% - 11.57px), calc(100% - 16.45px) calc(100% - 9.50px), calc(100% - 17.55px) calc(100% - 7.27px), calc(100% - 18.35px) calc(100% - 4.92px), calc(100% - 18.84px) calc(100% - 2.48px), calc(100% - 19.00px) calc(100% - 0.00px), 19.00px calc(100% - 0.00px), 18.84px calc(100% - 2.48px), 18.35px calc(100% - 4.92px), 17.55px calc(100% - 7.27px), 16.45px calc(100% - 9.50px), 15.07px calc(100% - 11.57px), 13.44px calc(100% - 13.44px), 11.57px calc(100% - 15.07px), 9.50px calc(100% - 16.45px), 7.27px calc(100% - 17.55px), 4.92px calc(100% - 18.35px), 2.48px calc(100% - 18.84px), 0.00px calc(100% - 19.00px)); }
+/* Keep the emerging ticket visually above the machine, with a soft lift. */
+.foodnati-refer-box.is-printing .foodnati-receipt-paper {
+    z-index: 5;
+    filter: drop-shadow(0 7px 6px rgba(0,0,0,.16));
+    transform: translateX(-50%) perspective(700px) rotateX(-8deg);
+    transform-origin: center top;
+}
 </style>
 </head>
 
@@ -644,6 +651,7 @@ foodnatiCreateButton.addEventListener('click', function () {
     const machine = this.closest('.foodnati-refer-box');
     setTimeout(() => {
         const rect = paper.getBoundingClientRect();
+        const originalHeight = paper.offsetHeight;
         const topEdge = document.createElement('span');
         topEdge.className = 'foodnati-ticket-top';
         paper.appendChild(topEdge);
@@ -651,12 +659,19 @@ foodnatiCreateButton.addEventListener('click', function () {
         paper.classList.add('is-detached');
         machine.classList.remove('is-printing');
         machine.classList.add('is-retreating');
-        Object.assign(paper.style, {left: rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:rect.height+'px'});
-        const scale = Math.min(1.08, (window.innerWidth-40)/rect.width, (window.innerHeight-80)/rect.height);
+        Object.assign(paper.style, {left: rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:originalHeight+'px'});
+        const rewardBottom = document.querySelector('.foodnati-refer-reward-text').getBoundingClientRect().bottom;
+        const safeTop = rewardBottom + 24;
+        const safeBottom = window.innerHeight - 20;
+        const scale = Math.min(1.08, (window.innerWidth-40)/rect.width);
+        const finalHeight = Math.min(originalHeight + 67, Math.max(1, safeBottom - safeTop) / scale);
         const dx = window.innerWidth/2 - rect.left - rect.width/2;
-        const dy = window.innerHeight/2 - rect.top - rect.height/2;
+        const centerY = Math.max(safeTop + finalHeight * scale / 2,
+            Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
+        const dy = centerY - rect.top - finalHeight/2;
         const target = `translate(${dx}px, ${dy}px) scale(${scale})`;
-        if (!reduced && paper.animate) paper.animate([{transform:'none'}, {transform:target}], {duration:2400,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+        if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:2400,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+        paper.style.height = finalHeight+'px';
         paper.style.transform = target;
     }, reduced ? 0 : 7550);
 
