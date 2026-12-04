@@ -643,6 +643,20 @@ html, body {
 .foodnati-paper-cap { height:22px; max-height:100%; }
 .foodnati-paper-cap svg { overflow:hidden; }
 .foodnati-receipt-paper.is-detached { will-change:transform; } 
+
+/* Final ticket: equal halves and continuous green gradient. */
+.foodnati-receipt-paper.is-detached .foodnati-ticket-layout {
+    height:100%; min-height:0; grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+}
+.foodnati-receipt-paper.is-detached .foodnati-ticket-visual img {
+    height:calc(100% + 13px); object-fit:contain; object-position:center top;
+}
+.foodnati-receipt-paper.is-detached .foodnati-ticket-copy { justify-content:center; min-height:0; }
+.foodnati-receipt-paper.is-green .foodnati-paper-middle {
+    background:linear-gradient(180deg,#126b36 0%,#209b46 48%,#32c85b 100%);
+}
+.foodnati-receipt-paper.is-green .foodnati-paper-cap.top path { fill:#126b36; }
+.foodnati-receipt-paper.is-green .foodnati-paper-cap.bottom path { fill:#32c85b; }
 </style>
 </head>
 
