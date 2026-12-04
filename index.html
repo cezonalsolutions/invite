@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Foodnati - Refer & Earn</title>
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #157b32;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.foodnati-hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    isolation: isolate;
+
+    background: linear-gradient(
+        180deg,
+        #157b32 0%,
+        #157b32 25%,
+        #17973e 50%,
+        #20c65a 75%,
+        #157b32 100%
+    );
+}
+
+/* Top navigation */
+
+.foodnati-refer-nav {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    width: 100%;
+
+    padding: 12px 18px;
+
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+
+    z-index: 10;
+    color: #ffffff;
+}
+
+.foodnati-refer-title {
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+}
+
+/* Back button */
+
+.foodnati-refer-back {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    border: none;
+    background: transparent;
+    color: #ffffff;
+
+    font-size: 21px;
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Information button */
+
+.foodnati-refer-info {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    border: none;
+    background: transparent;
+    color: #ffffff;
+
+    font-size: 22px;
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Referral reward section */
+
+.foodnati-refer-reward {
+    position: absolute;
+    top: 125px;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 12px;
+
+    color: #ffffff;
+    text-align: center;
+    z-index: 5;
+}
+
+/* Small outline people icon */
+
+.foodnati-refer-people {
+    font-size: 26px;
+    line-height: 1;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    margin-bottom: 10px;
+}
+
+.foodnati-refer-people i {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.2px #111111;
+}
+
+/* Single line reward text */
+
+.foodnati-refer-reward-text {
+    font-family: 'DM Sans', sans-serif;
+
+    font-size: min(16px, 4.2vw);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.3px;
+
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+.foodnati-refer-amount {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.foodnati-rupee {
+    font-family: Arial, sans-serif;
+}
+
+/* Rotating background rays */
+
+.foodnati-hero::before {
+    content: "";
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 160vmax;
+    height: 160vmax;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(0, 65, 20, 0.12) 0deg 15deg,
+        transparent 15deg 30deg
+    );
+
+    transform: translate(-50%, -50%);
+
+    animation: rotateRays 25s linear infinite;
+}
+
+/* Smooth rotation */
+
+@keyframes rotateRays {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* Fixed center image */
+
+.foodnati-hero img {
+    position: relative;
+    z-index: 1;
+
+    width: 260px;
+    max-width: 85vw;
+    max-height: 85dvh;
+    height: auto;
+
+    object-fit: contain;
+    display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foodnati-hero::before {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<section class="foodnati-hero">
+
+    <!-- Top navigation -->
+
+    <header class="foodnati-refer-nav">
+
+        <button class="foodnati-refer-back"
+                aria-label="Go back"
+                onclick="history.back()">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+        </button>
+
+        <div class="foodnati-refer-title">
+            Refer &amp; Earn
+        </div>
+
+        <button class="foodnati-refer-info"
+                id="foodnatiReferInfo"
+                aria-label="Referral information">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+        </button>
+
+    </header>
+
+    <!-- Referral reward -->
+
+    <div class="foodnati-refer-reward">
+
+        <div class="foodnati-refer-people">
+            <i class="fa-solid fa-user-group"></i>
+        </div>
+
+        <div class="foodnati-refer-reward-text">
+            Earn <span class="foodnati-refer-amount"><span class="foodnati-rupee">₹</span>50</span> on every referral
+        </div>
+
+    </div>
+
+    <!-- Center image -->
+
+    <img src="delivered.png" alt="">
+
+</section>
+
+</body>
+</html>
