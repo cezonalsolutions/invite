@@ -466,7 +466,7 @@ html, body {
 /* Slow ticket printing */
 .foodnati-tap-hand { transition: opacity .45s ease; }
 .foodnati-create-btn.is-created .foodnati-tap-hand { opacity: 0; }
-.foodnati-receipt-paper { transition: height 5s cubic-bezier(0.42, 0, 0.58, 1) .45s; }
+.foodnati-receipt-paper { transition: height 5s cubic-bezier(0.35, 0, 0.65, 1) .45s; }
 .foodnati-refer-box.is-printing .foodnati-receipt-paper { height: 227px; }
 @media (prefers-reduced-motion: reduce) {
     .foodnati-tap-hand, .foodnati-receipt-paper { transition: none; }
@@ -579,6 +579,31 @@ html, body {
 .foodnati-receipt-paper { will-change:height,transform; }
 @keyframes foodnatiIntroFeed { from { height:0; opacity:0; } 15% { opacity:1; } to { height:27px; opacity:1; } }
 
+
+/* Xerox-style intermittent roller feed: slow, fast, slight pullback. */
+.foodnati-refer-box.is-printing .foodnati-receipt-paper {
+    transition: none;
+    animation: foodnatiRollerFeed 5s linear .45s both;
+}
+@keyframes foodnatiRollerFeed {
+    0% {height:27px;}
+    7% {height:32px;}
+    16% {height:75px;}
+    22% {height:79px;}
+    26% {height:73px;}
+    38% {height:123px;}
+    45% {height:127px;}
+    49% {height:121px;}
+    61% {height:171px;}
+    68% {height:175px;}
+    72% {height:169px;}
+    85% {height:215px;}
+    89% {height:211px;}
+    100% {height:227px;}
+}
+@media(prefers-reduced-motion:reduce) {
+    .foodnati-refer-box.is-printing .foodnati-receipt-paper {animation:none;}
+}
 </style>
 </head>
 
@@ -722,6 +747,17 @@ function foodnatiTapSound(duration, delay = .45) {
                 source.buffer=buffer; filter.type='bandpass'; filter.frequency.value=950+250*Math.sin(t*7); filter.Q.value=.8;
                 gain.gain.value=.11; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
                 source.start(start+t); source.stop(Math.min(end,start+t+.14));
+                // Short mechanical tick alongside each paper-feed pulse.
+                const tick=ctx.createOscillator(), tickGain=ctx.createGain();
+                const a=start+t, b=Math.min(end,a+.022);
+                if (b>a+.003) {
+                    tick.type='triangle'; tick.frequency.setValueAtTime(1850,a);
+                    tick.frequency.exponentialRampToValueAtTime(620,b);
+                    tickGain.gain.setValueAtTime(.045,a);
+                    tickGain.gain.exponentialRampToValueAtTime(.001,b);
+                    tick.connect(tickGain); tickGain.connect(ctx.destination);
+                    tick.start(a); tick.stop(b);
+                }
             }
         };
         if(ctx.state==='running') play(); else ctx.resume().then(play).catch(()=>{});
@@ -732,21 +768,27 @@ gripImagePreload.src = 'hand.png';
 const introMachine = document.querySelector('.foodnati-refer-box');
 // Autoplay is best effort; browsers may require a user gesture.
 foodnatiTapSound(1.35,0);
-setTimeout(() => introMachine.classList.remove('is-intro'), 1400);
+const introDone = new Promise(resolve => setTimeout(() => {
+    introMachine.classList.remove('is-intro');
+    resolve();
+}, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400));
 function foodnatiTapHaptic() {
     try {
         if (typeof navigator.vibrate === 'function') navigator.vibrate(35);
     } catch (_) {}
 }
 const foodnatiCreateButton = document.querySelector('.foodnati-create-btn');
-foodnatiCreateButton.addEventListener('click', function () {
+foodnatiCreateButton.addEventListener('click', async function () {
     if (this.classList.contains('is-created')) return;
-    this.closest('.foodnati-refer-box').classList.remove('is-intro');
     this.classList.add('is-created');
+    foodnatiTapHaptic();
+    try { if (foodnatiAudio && foodnatiAudio.state !== 'running') foodnatiAudio.resume().catch(()=>{}); } catch (_) {}
+    await introDone;
+    // Commit the 27px resting height before starting the full feed.
+    void this.closest('.foodnati-refer-box').querySelector('.foodnati-receipt-paper').offsetHeight;
     this.closest('.foodnati-refer-box').classList.add('is-printing');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     foodnatiTapSound(reduced ? .16 : 5);
-    foodnatiTapHaptic();
     this.setAttribute('aria-label', 'Ticket creation selected');
 
     const paper = this.closest('.foodnati-refer-box').querySelector('.foodnati-receipt-paper');
