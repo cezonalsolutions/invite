@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -628,7 +629,9 @@ html, body {
 .foodnati-ticket-layout { height:183px; display:grid; grid-template-rows:1fr 1fr; }
 .foodnati-receipt-paper.is-detached .foodnati-ticket-layout { height:100%; min-height:183px; }
 .foodnati-ticket-visual { min-height:0; display:flex; flex-direction:column; justify-content:flex-end; }
-.foodnati-ticket-art .foodnati-ticket-visual img { flex:1; min-height:0; height:calc(100% + 12px); width:100%; object-fit:contain; margin:0 0 -13px; clip-path:inset(0 0 13px 0); }
+.foodnati-ticket-art .foodnati-ticket-visual img { flex:1; min-height:0; height:calc(100% + 12px); width:100%; object-fit:contain; margin:0 0 -13px; clip-path:inset(0 0 13px 0); transform:scale(1.4); transform-origin:center 20%; }
+.foodnati-ticket-visual { position:relative; overflow:hidden; }
+.foodnati-ticket-art-line { position:relative; z-index:2; }
 .foodnati-ticket-art-line { flex-shrink:0; }
 .foodnati-ticket-copy { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(4px,3cqw,9px); }
 .foodnati-ticket-title { margin:0; font-size:clamp(10px,9cqw,19px); }
