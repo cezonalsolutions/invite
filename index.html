@@ -205,7 +205,22 @@ html, body {
     overflow: hidden;
     flex-shrink: 0;
 }
+.foodnati-refer-box::before {
+    content: "";
+    position: absolute;
 
+    top: 24px;
+    left: 24px;
+
+    width: 10px;
+    height: 10px;
+
+    background: #00e632;
+    border: 1.5px solid #555555;
+    border-radius: 50%;
+
+    pointer-events: none;
+}
 /* Rotating background rays */
 
 .foodnati-hero::before {
