@@ -542,6 +542,8 @@ html, body {
     .foodnati-tap-ripple { display: none; }
 }
 
+
+.foodnati-grip-hand { position:absolute; left:calc(100% - 42px); top:45%; width:145px; height:auto; object-fit:contain; display:block; overflow:visible; pointer-events:none; z-index:8; transform:translateY(-50%); }
 </style>
 </head>
 
@@ -680,6 +682,8 @@ function foodnatiTapSound(duration, delay = .45) {
         if(ctx.state==='running') play(); else ctx.resume().then(play).catch(()=>{});
     } catch (_) {}
 }
+const gripImagePreload = new Image();
+gripImagePreload.src = 'hand.png';
 const introMachine = document.querySelector('.foodnati-refer-box');
 // Autoplay is best effort; browsers may require a user gesture.
 foodnatiTapSound(1.35,0);
@@ -702,7 +706,15 @@ foodnatiCreateButton.addEventListener('click', function () {
 
     const paper = this.closest('.foodnati-refer-box').querySelector('.foodnati-receipt-paper');
     const machine = this.closest('.foodnati-refer-box');
-    setTimeout(() => {
+    setTimeout(async () => {
+        if (!reduced) {
+            paper.insertAdjacentHTML('beforeend', `<img class="foodnati-grip-hand" src="hand.png" alt="" aria-hidden="true" draggable="false">`);
+            const hand = paper.querySelector('.foodnati-grip-hand');
+            if (hand.animate) await hand.animate([
+                {transform:'translate(110px,-50%)',opacity:0},
+                {transform:'translate(0,-50%)',opacity:1}
+            ], {duration:420,easing:'ease-out',fill:'both'}).finished.catch(()=>{});
+        }
         const rect = paper.getBoundingClientRect();
         const originalHeight = paper.offsetHeight;
         const topEdge = document.createElement('span');
@@ -735,6 +747,11 @@ foodnatiCreateButton.addEventListener('click', function () {
         if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:1600,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
+        const grip = paper.querySelector('.foodnati-grip-hand');
+        if (grip) setTimeout(() => {
+            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
+            else grip.remove();
+        },1600);
     }, reduced ? 0 : 5550);
 
 });
