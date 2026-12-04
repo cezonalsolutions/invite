@@ -181,25 +181,28 @@ html, body {
     font-family: Arial, sans-serif;
 }
 
-/* White rounded square box */
+/* White rounded card */
 
 .foodnati-refer-box {
     position: relative;
 
     width: min(260px, 82vw);
-    aspect-ratio: 1 / 1;
+    height: 300px;
 
     background: #ffffff;
-    border-radius: 24px;
+    border-radius: 28px;
 
     margin-top: 60px;
 
-    overflow: hidden;
+    /* Top 3D depth layer */
+
+    box-shadow: 0 -9px 0 #cbd2d5;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    overflow: hidden;
     flex-shrink: 0;
 }
 
@@ -292,7 +295,7 @@ html, body {
             Earn <span class="foodnati-refer-amount"><span class="foodnati-rupee">₹</span>50</span> on every referral
         </div>
 
-        <!-- White rounded square -->
+        <!-- White card with top 3D layer -->
 
         <div class="foodnati-refer-box">
 
