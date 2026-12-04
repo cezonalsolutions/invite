@@ -633,9 +633,8 @@ html, body {
 .foodnati-ticket-art-line { flex-shrink:0; }
 .foodnati-ticket-copy { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(4px,3cqw,9px); }
 .foodnati-ticket-title { margin:0; font-size:clamp(10px,9cqw,19px); }
-.foodnati-ticket-greeting { font-size:clamp(11px,10cqw,22px); }
-.foodnati-ticket-caption { font-size:clamp(9px,7.5cqw,16px); }
-.foodnati-ticket-amount { font-family:'Noto Sans',sans-serif; font-weight:900; font-size:1.12em; letter-spacing:-.04em; }
+.foodnati-ticket-greeting, .foodnati-ticket-caption { font-family:'Noto Sans','DM Sans',sans-serif; font-size:clamp(11px,8.5cqw,19px); font-weight:900; letter-spacing:-.035em; }
+.foodnati-ticket-amount { font-family:'Noto Sans',sans-serif; font-weight:900; font-size:inherit; letter-spacing:inherit; }
 </style>
 </head>
 
@@ -865,7 +864,7 @@ foodnatiCreateButton.addEventListener('click', async function () {
             source.buffer=buffer; filter.type='lowpass'; filter.frequency.setValueAtTime(1800,now); filter.frequency.exponentialRampToValueAtTime(450,now+.48);
             gain.gain.value=.055; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination); source.start(now);
         }
-        const target = `translate(${dx}px, ${dy}px) scale(${scale})`;
+        const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-6deg)`;
         if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:1600,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
