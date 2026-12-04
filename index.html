@@ -139,7 +139,7 @@ html, body {
     z-index: 5;
 }
 
-/* Small people outline icon */
+/* People outline icon */
 
 .foodnati-refer-people {
     font-size: 18px;
@@ -179,6 +179,28 @@ html, body {
 
 .foodnati-rupee {
     font-family: Arial, sans-serif;
+}
+
+/* White rounded square box */
+
+.foodnati-refer-box {
+    position: relative;
+
+    width: min(260px, 82vw);
+    aspect-ratio: 1 / 1;
+
+    background: #ffffff;
+    border-radius: 24px;
+
+    margin-top: 60px;
+
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
 }
 
 /* Rotating background rays */
@@ -268,6 +290,12 @@ html, body {
 
         <div class="foodnati-refer-reward-text">
             Earn <span class="foodnati-refer-amount"><span class="foodnati-rupee">₹</span>50</span> on every referral
+        </div>
+
+        <!-- White rounded square -->
+
+        <div class="foodnati-refer-box">
+
         </div>
 
     </div>
