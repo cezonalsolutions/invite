@@ -663,11 +663,12 @@ html, body {
 .foodnati-share-ticket.is-visible { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
 .foodnati-share-ticket[hidden] { display:none; }
 .foodnati-share-ticket i { font-size:23px; }
-.foodnati-share-ticket .share-bubbles { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
-.foodnati-share-ticket .share-bubbles b { position:absolute; bottom:-6px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:rgba(151,255,174,.45); animation:foodnatiShareBubble var(--d) linear infinite; animation-delay:var(--delay); }
-@keyframes foodnatiShareBubble { from { transform:translateY(0); opacity:0; } 20% { opacity:.6; } to { transform:translate(7px,-62px); opacity:0; } }
-@media(prefers-reduced-motion:reduce) { .foodnati-share-ticket {transition:none;} .foodnati-share-ticket .share-bubbles b {animation:none;} }
+@media(prefers-reduced-motion:reduce) { .foodnati-share-ticket {transition:none;} }
 
+.foodnati-share-outside { position:fixed; z-index:100; pointer-events:none; overflow:visible; }
+.foodnati-share-outside b { position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s); border-radius:50%; background:rgba(160,255,178,.55); box-shadow:0 0 5px rgba(120,255,150,.5); animation:foodnatiOutsideFloat var(--d) ease-in-out infinite; animation-delay:var(--delay); }
+@keyframes foodnatiOutsideFloat { 0%,100% { transform:translateY(4px); opacity:0; } 35% {opacity:.7;} 75% {opacity:.3;} 90% {transform:translateY(-12px); opacity:0;} }
+@media(prefers-reduced-motion:reduce) { .foodnati-share-outside {display:none;} }
 </style>
 </head>
 
@@ -776,7 +777,7 @@ html, body {
     </div>
 
 </section>
-<button type="button" class="foodnati-share-ticket" hidden><span class="share-bubbles" aria-hidden="true"></span><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i><span>Share ticket</span></button>
+<button type="button" class="foodnati-share-ticket" hidden><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i><span>Share ticket</span></button>
 
 <script>
 
@@ -791,18 +792,28 @@ ticketShapePaper.insertAdjacentHTML('afterbegin', `<div class="foodnati-paper-su
 
 
 const shareTicketButton = document.querySelector('.foodnati-share-ticket');
-for (let i=0;i<18;i++) {
+const outsideBubbles=document.createElement('div');
+outsideBubbles.className='foodnati-share-outside';
+outsideBubbles.setAttribute('aria-hidden','true');
+outsideBubbles.hidden=true;
+document.body.appendChild(outsideBubbles);
+const bubbleCount=3+Math.floor(Math.random()*4);
+for(let i=0;i<bubbleCount;i++) {
     const bubble=document.createElement('b');
-    bubble.style.cssText=`--x:${(i*37)%100}%;--s:${2+i%3}px;--d:${3+i%4}s;--delay:${-i*.47}s`;
-    shareTicketButton.querySelector('.share-bubbles').appendChild(bubble);
+    const side=i%2;
+    bubble.style.cssText=`--x:${side?100+Math.random()*3:-3-Math.random()*3}%;--y:${15+Math.random()*70}%;--s:${2+Math.random()*3}px;--d:${3+Math.random()*3}s;--delay:${-Math.random()*3}s`;
+    outsideBubbles.appendChild(bubble);
 }
 function positionShareTicket() {
     const rect=ticketShapePaper.getBoundingClientRect();
-    shareTicketButton.style.top=Math.min(rect.bottom+22,window.innerHeight-66)+'px';
+    const top=Math.min(rect.bottom+46,window.innerHeight-70);
+    shareTicketButton.style.top=top+'px';
+    Object.assign(outsideBubbles.style,{top:top+'px',left:'50%',transform:'translateX(-50%)',width:'min(250px,78vw)',height:'54px'});
 }
 function showShareTicket() {
     positionShareTicket();
     shareTicketButton.hidden=false;
+    outsideBubbles.hidden=false;
     requestAnimationFrame(()=>requestAnimationFrame(()=>shareTicketButton.classList.add('is-visible')));
 }
 window.addEventListener('resize',()=>{if(!shareTicketButton.hidden) positionShareTicket();});
