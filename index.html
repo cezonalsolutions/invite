@@ -506,6 +506,42 @@ html, body {
 .foodnati-refer-box.is-intro .foodnati-receipt-paper { animation: foodnatiIntroFeed 1.35s cubic-bezier(.42,0,.58,1) both; }
 @keyframes foodnatiIntroFeed { from { height: 0; opacity: 0; clip-path: inset(0 0 100% 0); } 15% { opacity: 1; } to { height: 27px; opacity: 1; clip-path: inset(0 -15px -15px -15px); } }
 @media(prefers-reduced-motion:reduce) { .foodnati-refer-box.is-intro .foodnati-receipt-paper { animation:none; } }
+
+/* Repeating tap hint at the fingertip, only before creation. */
+.foodnati-tap-ripple {
+    position: absolute;
+    left: calc(50% - 5px); top: calc(50% - 6px);
+    width: 18px; height: 18px;
+    transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 2;
+}
+.foodnati-tap-ripple::before,
+.foodnati-tap-ripple::after {
+    content: ""; position: absolute; inset: 0;
+    border: 1.5px solid rgba(255,235,247,.9);
+    border-radius: 50%; opacity: 0;
+    animation: foodnatiTapWave 1.5s ease-out infinite;
+}
+.foodnati-tap-ripple::after { animation-delay: .25s; }
+.foodnati-create-btn:not(.is-created) .foodnati-tap-hand {
+    animation: foodnatiHandTap 1.5s ease-in-out infinite;
+}
+@keyframes foodnatiTapWave {
+    0%, 18% { transform: scale(.35); opacity: 0; }
+    24% { opacity: .95; }
+    75%, 100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes foodnatiHandTap {
+    0%, 100% { transform: translate(-30%, -22%) rotate(-24deg); }
+    18%, 30% { transform: translate(-30%, -22%) rotate(-24deg) scale(.86); }
+    48% { transform: translate(-30%, -22%) rotate(-24deg); }
+}
+.foodnati-create-btn.is-created .foodnati-tap-ripple { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .foodnati-create-btn:not(.is-created) .foodnati-tap-hand { animation: none; }
+    .foodnati-tap-ripple { display: none; }
+}
+
 </style>
 </head>
 
@@ -570,6 +606,7 @@ html, body {
             aria-label="Create ticket">
 
         <span class="foodnati-btn-cross"></span>
+        <span class="foodnati-tap-ripple" aria-hidden="true"></span>
 
         <svg class="foodnati-tap-hand"
              viewBox="0 0 64 64"
