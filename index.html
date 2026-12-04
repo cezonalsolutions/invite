@@ -1,18 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <title>Foodnati - Refer & Earn</title>
 
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
 
 * {
@@ -28,6 +26,8 @@ html, body {
     overflow: hidden;
     font-family: 'DM Sans', sans-serif;
 }
+
+/* Main background */
 
 .foodnati-hero {
     position: relative;
@@ -52,14 +52,48 @@ html, body {
     );
 }
 
+/* Rotating background */
+
+.foodnati-hero::before {
+    content: "";
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 160vmax;
+    height: 160vmax;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(0,65,20,.12) 0deg 15deg,
+        transparent 15deg 30deg
+    );
+
+    transform: translate(-50%, -50%);
+    animation: rotateRays 25s linear infinite;
+}
+
+@keyframes rotateRays {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
 /* Top navigation */
 
 .foodnati-refer-nav {
     position: absolute;
     top: 40px;
     left: 0;
-    width: 100%;
 
+    width: 100%;
     padding: 12px 18px;
 
     display: grid;
@@ -71,55 +105,40 @@ html, body {
 }
 
 .foodnati-refer-title {
-    font-family: 'DM Sans', sans-serif;
     text-align: center;
     font-size: 18px;
     font-weight: 700;
-    letter-spacing: -0.4px;
+    letter-spacing: -.4px;
     white-space: nowrap;
 }
 
-/* Back button */
-
-.foodnati-refer-back {
-    width: 36px;
-    height: 36px;
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    border: none;
-    background: transparent;
-    color: #ffffff;
-
-    font-size: 21px;
-    cursor: pointer;
-
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* Information button */
-
+.foodnati-refer-back,
 .foodnati-refer-info {
     width: 36px;
     height: 36px;
 
     display: flex;
     align-items: center;
-    justify-content: flex-end;
 
     border: none;
     background: transparent;
     color: #ffffff;
 
-    font-size: 22px;
     cursor: pointer;
-
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Referral reward section */
+.foodnati-refer-back {
+    justify-content: flex-start;
+    font-size: 21px;
+}
+
+.foodnati-refer-info {
+    justify-content: flex-end;
+    font-size: 22px;
+}
+
+/* Referral reward */
 
 .foodnati-refer-reward {
     position: absolute;
@@ -133,13 +152,10 @@ html, body {
     justify-content: center;
 
     padding: 0 12px;
-
     color: #ffffff;
     text-align: center;
     z-index: 5;
 }
-
-/* People outline icon */
 
 .foodnati-refer-people {
     font-size: 18px;
@@ -158,16 +174,11 @@ html, body {
     -webkit-text-stroke: 1px #111111;
 }
 
-/* Single line reward text */
-
 .foodnati-refer-reward-text {
-    font-family: 'DM Sans', sans-serif;
-
     font-size: min(16px, 4.2vw);
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: -0.3px;
-
+    letter-spacing: -.3px;
     white-space: nowrap;
     color: #ffffff;
 }
@@ -181,7 +192,7 @@ html, body {
     font-family: Arial, sans-serif;
 }
 
-/* White rounded card */
+/* Ticket printer box */
 
 .foodnati-refer-box {
     position: relative;
@@ -194,17 +205,18 @@ html, body {
 
     margin-top: 60px;
 
-    /* Top 3D depth layer */
-
     box-shadow: 0 -9px 0 #cbd2d5;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    overflow: hidden;
+    overflow: visible;
     flex-shrink: 0;
 }
+
+/* Green LED */
+
 .foodnati-refer-box::before {
     content: "";
     position: absolute;
@@ -221,51 +233,12 @@ html, body {
 
     pointer-events: none;
 }
-/* Rotating background rays */
 
-.foodnati-hero::before {
-    content: "";
-    position: absolute;
+/* Foodnati tickets branding */
 
-    top: 50%;
-    left: 50%;
-
-    width: 160vmax;
-    height: 160vmax;
-
-    z-index: -1;
-    pointer-events: none;
-
-    background: repeating-conic-gradient(
-        from 0deg,
-        rgba(0, 65, 20, 0.12) 0deg 15deg,
-        transparent 15deg 30deg
-    );
-
-    transform: translate(-50%, -50%);
-
-    animation: rotateRays 25s linear infinite;
-}
-
-/* Smooth rotation */
-
-@keyframes rotateRays {
-    from {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
-
-    to {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .foodnati-hero::before {
-        animation: none;
-    }
-}
 .foodnati-ticket-brand {
     position: absolute;
+
     top: 22px;
     right: 24px;
 
@@ -274,7 +247,7 @@ html, body {
     font-weight: 600;
 
     line-height: 1;
-    letter-spacing: -0.4px;
+    letter-spacing: -.4px;
     text-align: left;
 
     color: #e5e5e5;
@@ -285,6 +258,9 @@ html, body {
 
     pointer-events: none;
 }
+
+/* Black receipt slot */
+
 .foodnati-receipt-slot {
     position: absolute;
 
@@ -293,36 +269,180 @@ html, body {
     transform: translateX(-50%);
 
     width: 82%;
-    height: 9px;
+    height: 5px;
 
-    background: #333333;
-    border-radius: 5px;
+    background: #303030;
+    border-radius: 0 0 8px 8px;
 
-    box-shadow: inset 0 3px 4px #111111;
     z-index: 2;
 }
+
+/* Receipt paper */
 
 .foodnati-receipt-paper {
     position: absolute;
 
-    top: 76px;
+    top: 73px;
     left: 50%;
     transform: translateX(-50%);
 
-    width: 74%;
-    height: 100px;
+    width: 78%;
+    height: 30px;
 
-    background: #f5f5f5;
+    background: #ffffff;
+    border-radius: 0 0 8px 8px;
+
+    box-shadow: 0 10px 15px rgba(0,0,0,.15);
+
     z-index: 3;
 }
+
+/* Create button area */
+
+.foodnati-create-area {
+    position: absolute;
+
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 14px;
+}
+
+/* Pink circular button */
+
+.foodnati-create-btn {
+    position: relative;
+
+    width: 115px;
+    height: 115px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: linear-gradient(
+        180deg,
+        #ed75b7,
+        #d64b98
+    );
+
+    box-shadow:
+        0 0 0 5px #eeeeee,
+        inset 0 5px 9px #a93275,
+        inset 0 -5px 9px #a93275,
+        inset 0 10px 12px rgba(255,255,255,.35),
+        0 8px 12px rgba(0,0,0,.12);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    transition: transform .15s ease;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Button cross lines */
+
+.foodnati-btn-cross {
+    position: absolute;
+
+    width: 64%;
+    height: 64%;
+
+    pointer-events: none;
+}
+
+.foodnati-btn-cross::before,
+.foodnati-btn-cross::after {
+    content: "";
+    position: absolute;
+
+    background: rgba(255,255,255,.18);
+    border-radius: 10px;
+}
+
+.foodnati-btn-cross::before {
+    width: 100%;
+    height: 2px;
+
+    top: 50%;
+    left: 0;
+}
+
+.foodnati-btn-cross::after {
+    width: 2px;
+    height: 100%;
+
+    left: 50%;
+    top: 0;
+}
+
+/* Hand pointer */
+
+.foodnati-create-btn i {
+    position: relative;
+
+    font-size: 42px;
+    color: #ffc5e5;
+
+    transform: translate(9px, 10px) rotate(-25deg);
+
+    z-index: 2;
+}
+
+/* Button press animation */
+
+.foodnati-create-btn:active {
+    transform: scale(.94);
+}
+
+/* Tap to create text */
+
+.foodnati-create-text {
+    font-family: 'DM Sans', sans-serif;
+
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    color: #d9579e;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foodnati-hero::before {
+        animation: none;
+    }
+
+    .foodnati-create-btn {
+        transition: none;
+    }
+}.foodnati-tap-hand {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-30%, -22%) rotate(-24deg);
+
+    z-index: 3;
+    pointer-events: none;
+}
+
 </style>
 </head>
 
 <body>
 
 <section class="foodnati-hero">
-
-    <!-- Top navigation -->
 
     <header class="foodnati-refer-nav">
 
@@ -348,8 +468,6 @@ html, body {
 
     </header>
 
-    <!-- Referral reward -->
-
     <div class="foodnati-refer-reward">
 
         <div class="foodnati-refer-people">
@@ -357,21 +475,70 @@ html, body {
         </div>
 
         <div class="foodnati-refer-reward-text">
-            Earn <span class="foodnati-refer-amount"><span class="foodnati-rupee">₹</span>50</span> on every referral
-        </div>
 
-        <!-- White card with top 3D layer -->
+            Earn
+            <span class="foodnati-refer-amount">
+                <span class="foodnati-rupee">₹</span>50
+            </span>
+            on every referral
+
+        </div>
 
         <div class="foodnati-refer-box">
 
-    <div class="foodnati-ticket-brand">
-        foodnati<br>
-        tickets
-    </div>
-<div class="foodnati-receipt-slot"></div>
+            <div class="foodnati-ticket-brand">
+                foodnati<br>
+                tickets
+            </div>
 
-<div class="foodnati-receipt-paper"></div>
+            <div class="foodnati-receipt-slot"></div>
+
+            <div class="foodnati-receipt-paper"></div>
+
+           <div class="foodnati-create-area">
+
+    <button class="foodnati-create-btn"
+            aria-label="Create ticket">
+
+        <span class="foodnati-btn-cross"></span>
+
+        <svg class="foodnati-tap-hand"
+             viewBox="0 0 64 64"
+             fill="none">
+
+            <path d="M24 55
+                     C18 50 12 44 9 38
+                     C6 32 11 29 15 33
+                     L23 40
+                     L23 9
+                     C23 2 32 2 32 9
+                     L32 29
+                     L32 22
+                     C32 16 40 16 40 22
+                     L40 30
+                     L40 24
+                     C40 18 48 18 48 24
+                     L48 32
+                     L48 27
+                     C48 21 56 22 56 28
+                     L56 43
+                     C56 48 55 52 54 56"
+                  stroke="#ffc5e5"
+                  stroke-width="3.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+        </svg>
+
+    </button>
+
+    <div class="foodnati-create-text">
+        TAP TO CREATE
+    </div>
+
 </div>
+
+        </div>
 
     </div>
 
