@@ -466,7 +466,7 @@ html, body {
 /* Slow ticket printing */
 .foodnati-tap-hand { transition: opacity .45s ease; }
 .foodnati-create-btn.is-created .foodnati-tap-hand { opacity: 0; }
-.foodnati-receipt-paper { transition: height 6s cubic-bezier(0.42, 0, 0.58, 1) .45s; }
+.foodnati-receipt-paper { transition: height 5s cubic-bezier(0.42, 0, 0.58, 1) .45s; }
 .foodnati-refer-box.is-printing .foodnati-receipt-paper { height: 227px; }
 @media (prefers-reduced-motion: reduce) {
     .foodnati-tap-hand, .foodnati-receipt-paper { transition: none; }
@@ -486,7 +486,7 @@ html, body {
     transform:rotate(180deg);
 }
 
-.foodnati-refer-box { transition: transform 2.4s ease, opacity 2.4s ease; }
+.foodnati-refer-box { transition: transform 1.6s ease, opacity 1.6s ease; }
 .foodnati-refer-box.is-printing::before { animation: foodnatiLED .65s steps(1,end) infinite; }
 @keyframes foodnatiLED { 0% { background:#00e632; } 50% { background:#ff3030; } }
 .foodnati-refer-box.is-retreating { transform:scale(.72); opacity:0; pointer-events:none; }
@@ -626,27 +626,18 @@ function foodnatiTapSound(duration, delay = .45) {
             if (delay === 0 && performance.now() - requestedAt > 150) return;
             const start = ctx.currentTime + delay;
             const end = start + duration;
-            const motor = ctx.createOscillator();
-            const motorGain = ctx.createGain();
-            const motorFilter = ctx.createBiquadFilter();
-            motor.type = 'sawtooth';
-            motor.frequency.setValueAtTime(115, start);
-            motor.frequency.linearRampToValueAtTime(175, start + duration * .3);
-            motor.frequency.linearRampToValueAtTime(105, end);
-            motorFilter.type = 'lowpass'; motorFilter.frequency.value = 650;
-            motorGain.gain.setValueAtTime(.001, start);
-            motorGain.gain.linearRampToValueAtTime(.035, start + Math.min(.08,duration/3));
-            motorGain.gain.linearRampToValueAtTime(.001, end);
-            motor.connect(motorFilter); motorFilter.connect(motorGain); motorGain.connect(ctx.destination);
-            motor.start(start); motor.stop(end);
-            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .055), ctx.sampleRate);
+            // Short, textured paper-feed pulses, without the old buzzy motor.
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .14), ctx.sampleRate);
             const data = buffer.getChannelData(0);
-            for (let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-5*i/data.length);
-            for(let t=0;t<duration;t+=.19) {
+            for (let i=0;i<data.length;i++) {
+                const x=i/data.length;
+                data[i]=(Math.random()*2-1)*Math.sin(Math.PI*x)*(.65+.35*Math.sin(i*.13));
+            }
+            for(let t=0;t<duration;t+=.15) {
                 const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
-                source.buffer=buffer; filter.type='bandpass'; filter.frequency.value=2400; filter.Q.value=.7;
-                gain.gain.value=.075; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-                source.start(start+t); source.stop(Math.min(end,start+t+.055));
+                source.buffer=buffer; filter.type='bandpass'; filter.frequency.value=950+250*Math.sin(t*7); filter.Q.value=.8;
+                gain.gain.value=.11; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                source.start(start+t); source.stop(Math.min(end,start+t+.14));
             }
         };
         if(ctx.state==='running') play(); else ctx.resume().then(play).catch(()=>{});
@@ -668,7 +659,7 @@ foodnatiCreateButton.addEventListener('click', function () {
     this.classList.add('is-created');
     this.closest('.foodnati-refer-box').classList.add('is-printing');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    foodnatiTapSound(reduced ? .16 : 6);
+    foodnatiTapSound(reduced ? .16 : 5);
     foodnatiTapHaptic();
     this.setAttribute('aria-label', 'Ticket creation selected');
 
@@ -694,11 +685,20 @@ foodnatiCreateButton.addEventListener('click', function () {
         const centerY = Math.max(safeTop + finalHeight * scale / 2,
             Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
         const dy = centerY - rect.top - finalHeight/2;
+        if (!reduced && foodnatiAudio && foodnatiAudio.state === 'running') {
+            const ctx = foodnatiAudio, now = ctx.currentTime;
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .48), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/data.length);
+            const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+            source.buffer=buffer; filter.type='lowpass'; filter.frequency.setValueAtTime(1800,now); filter.frequency.exponentialRampToValueAtTime(450,now+.48);
+            gain.gain.value=.055; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination); source.start(now);
+        }
         const target = `translate(${dx}px, ${dy}px) scale(${scale})`;
-        if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:2400,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+        if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:1600,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
-    }, reduced ? 0 : 6550);
+    }, reduced ? 0 : 5550);
 
 });
 </script>
