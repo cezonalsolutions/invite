@@ -637,6 +637,12 @@ html, body {
 .foodnati-ticket-title { margin:0; font-size:clamp(9px,6cqw,13px); }
 .foodnati-ticket-greeting, .foodnati-ticket-caption { font-family:'Noto Sans','DM Sans',sans-serif; font-size:clamp(13px,10cqw,24px); font-weight:900; letter-spacing:-.045em; -webkit-text-stroke:.25px currentColor; }
 .foodnati-ticket-amount { font-family:'Noto Sans',sans-serif; font-weight:900; font-size:inherit; letter-spacing:inherit; }
+/* Keep artwork stable during zoom; avoid moving the divider as height changes. */
+.foodnati-receipt-paper.is-detached .foodnati-ticket-layout { height:183px; min-height:0; }
+.foodnati-ticket-copy { justify-content:flex-start; gap:3px; padding-top:2px; }
+.foodnati-paper-cap { height:22px; max-height:100%; }
+.foodnati-paper-cap svg { overflow:hidden; }
+.foodnati-receipt-paper.is-detached { will-change:transform; } 
 </style>
 </head>
 
@@ -840,6 +846,7 @@ foodnatiCreateButton.addEventListener('click', async function () {
         }
         const rect = paper.getBoundingClientRect();
         const originalHeight = paper.offsetHeight;
+        const originalWidth = paper.offsetWidth;
         const topEdge = document.createElement('span');
         topEdge.className = 'foodnati-ticket-top';
         paper.appendChild(topEdge);
@@ -847,13 +854,13 @@ foodnatiCreateButton.addEventListener('click', async function () {
         paper.classList.add('is-detached');
         machine.classList.remove('is-printing');
         machine.classList.add('is-retreating');
-        Object.assign(paper.style, {left: rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:originalHeight+'px'});
+        Object.assign(paper.style, {left: rect.left+'px', top:rect.top+'px', width:originalWidth+'px', height:originalHeight+'px'});
         const rewardBottom = document.querySelector('.foodnati-refer-reward-text').getBoundingClientRect().bottom;
         const safeTop = rewardBottom + 32;
         const safeBottom = window.innerHeight - 20;
         const scale = Math.min(1.08, (window.innerWidth-40)/rect.width);
-        const finalHeight = Math.min(originalHeight + 65, Math.max(1, safeBottom - safeTop) / scale);
-        const dx = window.innerWidth/2 - rect.left - rect.width/2;
+        const finalHeight = Math.min(originalHeight + 35, Math.max(1, safeBottom - safeTop) / scale);
+        const dx = window.innerWidth/2 - rect.left - originalWidth/2;
         const centerY = Math.max(safeTop + finalHeight * scale / 2,
             Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
         const dy = centerY - rect.top - finalHeight/2;
@@ -867,7 +874,10 @@ foodnatiCreateButton.addEventListener('click', async function () {
             gain.gain.value=.055; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination); source.start(now);
         }
         const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-6deg)`;
-        if (!reduced && paper.animate) paper.animate([{transform:'none', height:originalHeight+'px'}, {transform:target, height:finalHeight+'px'}], {duration:1600,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+        if (!reduced && paper.animate) {
+            const start = `translateY(${(originalHeight-finalHeight)/2}px) scaleY(${originalHeight/finalHeight})`;
+            paper.animate([{transform:start}, {transform:target}], {duration:1600,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+        }
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
         const grip = paper.querySelector('.foodnati-grip-hand');
