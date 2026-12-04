@@ -623,17 +623,30 @@ function foodnatiTapSound(duration, delay = .45) {
         const ctx = foodnatiAudio || (foodnatiAudio = new Audio());
         const requestedAt = performance.now();
         const play = () => {
-            if (delay === 0 && performance.now() - requestedAt > 1350) return;
+            if (delay === 0 && performance.now() - requestedAt > 150) return;
             const start = ctx.currentTime + delay;
-            for (let t=0; t<duration; t+=.105) {
-                const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
-                const at = start+t, end = at+Math.min(.085,duration-t);
-                osc.type='triangle'; osc.frequency.setValueAtTime(230+(Math.round(t/.105)%3)*55,at);
-                osc.frequency.exponentialRampToValueAtTime(140,end);
-                filter.type='lowpass'; filter.frequency.value=1250;
-                gain.gain.setValueAtTime(.001,at); gain.gain.linearRampToValueAtTime(.065,at+.008); gain.gain.exponentialRampToValueAtTime(.001,end);
-                osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-                osc.start(at); osc.stop(end);
+            const end = start + duration;
+            const motor = ctx.createOscillator();
+            const motorGain = ctx.createGain();
+            const motorFilter = ctx.createBiquadFilter();
+            motor.type = 'sawtooth';
+            motor.frequency.setValueAtTime(115, start);
+            motor.frequency.linearRampToValueAtTime(175, start + duration * .3);
+            motor.frequency.linearRampToValueAtTime(105, end);
+            motorFilter.type = 'lowpass'; motorFilter.frequency.value = 650;
+            motorGain.gain.setValueAtTime(.001, start);
+            motorGain.gain.linearRampToValueAtTime(.035, start + Math.min(.08,duration/3));
+            motorGain.gain.linearRampToValueAtTime(.001, end);
+            motor.connect(motorFilter); motorFilter.connect(motorGain); motorGain.connect(ctx.destination);
+            motor.start(start); motor.stop(end);
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .055), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-5*i/data.length);
+            for(let t=0;t<duration;t+=.19) {
+                const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+                source.buffer=buffer; filter.type='bandpass'; filter.frequency.value=2400; filter.Q.value=.7;
+                gain.gain.value=.075; source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+                source.start(start+t); source.stop(Math.min(end,start+t+.055));
             }
         };
         if(ctx.state==='running') play(); else ctx.resume().then(play).catch(()=>{});
