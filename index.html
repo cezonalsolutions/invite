@@ -278,23 +278,49 @@ html, body {
 }
 
 /* Receipt paper */
-
 .foodnati-receipt-paper {
     position: absolute;
-
     top: 73px;
     left: 50%;
     transform: translateX(-50%);
 
     width: 78%;
-    height: 30px;
+    height: 27px;
 
-    background: #ffffff;
-    border-radius: 0 0 8px 8px;
-
-    box-shadow: 0 10px 15px rgba(0,0,0,.15);
+    background: transparent;
+    filter: drop-shadow(0 10px 7px rgba(0,0,0,.22));
 
     z-index: 3;
+}
+
+.foodnati-receipt-paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: #ffffff;
+
+    mask:
+        radial-gradient(circle at 0 100%,
+            transparent 19px, #000 19.5px),
+        radial-gradient(circle at 100% 100%,
+            transparent 19px, #000 19.5px);
+
+    mask-composite: intersect;
+}
+
+.foodnati-receipt-paper::after {
+    content: "";
+    position: absolute;
+
+    bottom: -3px;
+    left: 20px;
+    right: 20px;
+    height: 4px;
+
+    background: linear-gradient(
+        135deg, #ffffff 50%, transparent 50%
+    ) 0 0 / 5px 5px repeat-x;
 }
 
 /* Create button area */
